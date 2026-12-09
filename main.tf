@@ -15,5 +15,15 @@ resource "azurerm_stack_hci_extension" "stack_hci_extensions" {
   protected_settings                 = each.value.protected_settings != null ? each.value.protected_settings : try(data.azurerm_key_vault_secret.protected_settings[each.key].value, null)
   settings                           = each.value.settings
   type_handler_version               = each.value.type_handler_version
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
