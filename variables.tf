@@ -43,10 +43,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stack_hci_extensions : (
+        (v.protected_settings_key_vault_id == null) == (v.protected_settings_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both protected_settings_key_vault_id and protected_settings_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stack_hci_extensions : (
         (length(v.name) > 0) && (!strcontains(v.name, "/"))
       )
     ])
     error_message = "all of: must not be empty; must not contain any of: /"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stack_hci_extensions : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.arc_setting_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -88,6 +104,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
